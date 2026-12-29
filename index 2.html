@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRAND FORMAT — Офсетная типография с 2007 года</title>
+  <meta name="description" content="GRAND FORMAT — офсетная печать и производство упаковки с 2007 года. 10 категорий продукции, контакты менеджеров и онлайн-калькулятор раскроя листа." />
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #dbe3ee;
+      --accent: #0f4c81;
+      --accent-hover: #0b3a63;
+      --accent-soft: rgba(15, 76, 129, 0.08);
+      --ok: #0f766e;
+      --err: #b91c1c;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(15, 76, 129, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 76, 129, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Subtle CMYK registration strip */
+    .cmyk-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 4px;
+      width: 100%;
+    }
+    .cmyk-bar span:nth-child(1) { background: #00a8e8; }
+    .cmyk-bar span:nth-child(2) { background: #d9468f; }
+    .cmyk-bar span:nth-child(3) { background: #eab308; }
+    .cmyk-bar span:nth-child(4) { background: #1e293b; }
+
+    /* Offset production blueprint background marks */
+    .bg-marks {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+      overflow: hidden;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(243, 245, 248, 0.88);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 1.05rem;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      letter-spacing: 0;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    nav a:hover { color: var(--accent); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.18s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 8px 13px; font-size: 0.84rem; border-radius: 10px; }
+
+    .burger {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 42px;
+    }
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 44px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+    }
+    .hero-sub {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin: 0 0 28px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* Sections */
+    section { padding: 52px 0; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      letter-spacing: -0.02em;
+    }
+    .section-note { color: var(--muted); font-size: 0.95rem; margin: 4px 0 0; }
+
+    /* Filters */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Catalog Grid */
+    .grid-10 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .cat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+    .cat-art {
+      height: 112px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid #e6edf5;
+      display: grid;
+      place-items: center;
+    }
+    .cat-title { font-weight: 700; font-size: 1rem; margin: 0; }
+    .cat-desc { color: var(--muted); font-size: 0.84rem; margin: 4px 0 0; }
+
+    /* Contacts */
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .contact-role { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; }
+    .contact-name { font-size: 1.35rem; font-weight: 800; margin: 6px 0 14px; }
+    .contact-links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Layout Calculator */
+    .calc-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .calc-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      grid-column: 1 / -1;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+    .check-row input { width: auto; }
+
+    .calc-body {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .diagram-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      min-height: 290px;
+      display: grid;
+      place-items: center;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .metric-val { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .metric-lbl { font-size: 0.78rem; color: var(--muted); }
+    .variants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .var-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .var-card.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 28px 0;
+      margin-top: 40px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 1.2rem; }
+    .close-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
+    .status-msg { margin-top: 12px; font-size: 0.88rem; font-weight: 600; }
+    .status-ok { color: var(--ok); }
+    .status-err { color: var(--err); }
+    .fallback-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .fallback-box.show { display: flex; }
+
+    @media (max-width: 820px) {
+      .calc-body { grid-template-columns: 1fr; }
+      nav { display: none; }
+      nav.open {
+        display: flex;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        padding: 16px 20px;
+      }
+      .burger { display: grid; place-items: center; }
+      .hero-card { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cmyk-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <!-- Offset printing registration marks & cylinder guides -->
+  <svg class="bg-marks" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="120" cy="140" r="22" stroke="#0f4c81" stroke-width="1"/>
+    <path d="M90 140H150M120 110V170" stroke="#0f4c81" stroke-width="1"/>
+    <circle cx="1310" cy="210" r="22" stroke="#0f4c81" stroke-width="1"/>
+    <path d="M1280 210H1340M1310 180V240" stroke="#0f4c81" stroke-width="1"/>
+    <rect x="1080" y="540" width="260" height="190" rx="8" stroke="#0f4c81" stroke-dasharray="6 6"/>
+    <line x1="0" y1="790" x2="1440" y2="790" stroke="#0f4c81" stroke-dasharray="4 8"/>
+  </svg>
+
+  <header>
+    <div class="container nav-wrap">
+      <a class="brand" href="#top">
+        <span class="brand-mark">GF</span>
+        <span>GRAND FORMAT</span>
+      </a>
+      <nav id="mainNav">
+        <a href="#catalog">Каталог</a>
+        <a href="#contacts">Контакты</a>
+        <a href="#calculator">Раскрой листа</a>
+        <button class="btn btn-primary btn-sm" type="button" onclick="openQuoteModal()">Заказать расчёт</button>
+      </nav>
+      <button class="burger" id="burgerBtn" type="button" aria-label="Меню">☰</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <span class="badge">Офсетная печать • с 2007 года</span>
+          <h1>GRAND FORMAT</h1>
+          <p class="hero-sub">
+            Промышленная офсетная типография и производство картонной упаковки.
+            Точная геометрия спуска полос, стабильный цвет и серийный выпуск тиражей.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" type="button" onclick="openQuoteModal()">Рассчитать тираж</button>
+            <a class="btn btn-outline" href="#calculator">Калькулятор раскроя</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Каталог продукции</h2>
+            <p class="section-note">10 основных направлений офсетного и постпечатного производства</p>
+          </div>
+        </div>
+
+        <div class="filters" id="filterChips">
+          <button class="chip active" data-filter="all" type="button">Все (10)</button>
+          <button class="chip" data-filter="packaging" type="button">Упаковка и пакеты</button>
+          <button class="chip" data-filter="print" type="button">Полиграфия</button>
+          <button class="chip" data-filter="pos" type="button">POS и маркировка</button>
+        </div>
+
+        <div class="grid-10" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <section id="contacts">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Контакты менеджеров</h2>
+            <p class="section-note">Прямая связь по расчётам тиражей, штампам и техническим требованиям</p>
+          </div>
+        </div>
+        <div class="contacts-grid">
+          <div class="contact-card">
+            <div class="contact-role">Менеджер проектов</div>
+            <div class="contact-name">Шерзод</div>
+            <div class="contact-links">
+              <a class="btn btn-outline btn-sm" href="tel:+998977230088">+998 97 723 00 88</a>
+              <a class="btn btn-primary btn-sm" href="https://t.me/Sher_Kayumov" target="_blank" rel="noopener noreferrer">@Sher_Kayumov</a>
+            </div>
+          </div>
+          <div class="contact-card">
+            <div class="contact-role">Менеджер проектов</div>
+            <div class="contact-name">Бекзод</div>
+            <div class="contact-links">
+              <a class="btn btn-outline btn-sm" href="tel:+998991214041">+998 99 121 40 41</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calculator">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Онлайн-программа оптимального раскроя листа</h2>
+            <p class="section-note">Подбор спуска полос с учётом клапана 10 мм, сравнение 4 вариантов и передача расклада в заявку</p>
+          </div>
+        </div>
+
+        <div class="calc-panel">
+          <form class="calc-form" id="calcForm">
+            <div>
+              <label for="paperWidth">Ширина листа, мм</label>
+              <input id="paperWidth" type="number" min="50" max="3000" value="620" required />
+            </div>
+            <div>
+              <label for="paperHeight">Длина листа, мм</label>
+              <input id="paperHeight" type="number" min="50" max="3000" value="930" required />
+            </div>
+            <div>
+              <label for="prodWidth">Ширина изделия, мм</label>
+              <input id="prodWidth" type="number" min="10" max="2000" value="310" required />
+            </div>
+            <div>
+              <label for="prodHeight">Длина изделия, мм</label>
+              <input id="prodHeight" type="number" min="10" max="2000" value="290" required />
+            </div>
+            <div>
+              <button class="btn btn-primary" type="submit" style="width:100%;">Разложить</button>
+            </div>
+            <label class="check-row">
+              <input id="gripperMargin" type="checkbox" checked />
+              <span>С учётом клапана (10 мм по широкой стороне печатного листа)</span>
+            </label>
+          </form>
+
+          <div class="calc-body">
+            <div class="diagram-box" id="diagramBox"></div>
+            <div>
+              <div class="metrics">
+                <div class="metric">
+                  <div class="metric-val" id="bestCount">6 шт</div>
+                  <div class="metric-lbl">Оптимальный расклад</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-val" id="utilPct">0%</div>
+                  <div class="metric-lbl">Использование листа</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-val" id="wastePct">0%</div>
+                  <div class="metric-lbl">Отход материала</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-val" id="activeVarLabel">Вариант №1</div>
+                  <div class="metric-lbl">Выбранная схема</div>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn btn-outline btn-sm" type="button" id="copyLinkBtn">Скопировать ссылку</button>
+                <button class="btn btn-primary btn-sm" type="button" id="sendLayoutBtn">Отправить расклад в заявку</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="variants-grid" id="variantsGrid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>GRAND FORMAT</strong> — офсетная типография с 2007 года</div>
+      <div>Шерзод: <a href="tel:+998977230088">+998 97 723 00 88</a> • Бекзод: <a href="tel:+998991214041">+998 99 121 40 41</a></div>
+    </div>
+  </footer>
+
+  <!-- Quote Modal -->
+  <div class="modal-backdrop" id="quoteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Заявка на расчёт</h3>
+        <button class="close-btn" type="button" onclick="closeQuoteModal()" aria-label="Закрыть">×</button>
+      </div>
+      <form id="quoteForm">
+        <div style="display:grid; gap:12px;">
+          <div>
+            <label for="qProduct">Категория / расклад</label>
+            <input id="qProduct" name="product" type="text" value="Офсетный тираж" required />
+          </div>
+          <div>
+            <label for="qName">Ваше имя</label>
+            <input id="qName" name="name" type="text" placeholder="Например, Тимур" required />
+          </div>
+          <div>
+            <label for="qContact">Телефон или Telegram</label>
+            <input id="qContact" name="contact" type="text" placeholder="+998 90 000 00 00" required />
+          </div>
+          <div>
+            <label for="qQty">Тираж</label>
+            <input id="qQty" name="qty" type="text" placeholder="Например, 1000 шт" />
+          </div>
+          <div>
+            <label for="qComment">Комментарий</label>
+            <textarea id="qComment" name="comment" rows="3" placeholder="Бумага, плотность, отделка..."></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit" id="submitQuoteBtn">Отправить заявку в группу</button>
+        </div>
+      </form>
+      <div class="status-msg" id="quoteStatus"></div>
+      <div class="fallback-box" id="fallbackBox">
+        <button class="btn btn-outline btn-sm" type="button" id="copyLeadBtn">Скопировать текст заявки</button>
+        <a class="btn btn-primary btn-sm" href="https://t.me/Sher_Kayumov" target="_blank" rel="noopener noreferrer">Написать @Sher_Kayumov</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Fixed server-side endpoint (no bot token or chat_id on the client)
+    const LEAD_ENDPOINT = "https://grand-format-leads.musicworldakay.workers.dev/api/lead";
+
+    const CATEGORIES = [
+      { id: "tags", title: "Бирки", desc: "Навесные бирки с вырубкой и отверстием", cat: "pos", svg: '<rect x="38" y="18" width="44" height="74" rx="8" fill="#0f4c81" opacity="0.16" stroke="#0f4c81" stroke-width="2"/><circle cx="60" cy="32" r="5" fill="#fff" stroke="#0f4c81" stroke-width="2"/>' },
+      { id: "bags", title: "Пакеты", desc: "Бумажные и картонные пакеты с фальцами", cat: "packaging", svg: '<path d="M34 36h52l6 58H28l6-58z" fill="#0f4c81" opacity="0.16" stroke="#0f4c81" stroke-width="2"/><path d="M46 36V26a14 14 0 0128 0v10" stroke="#0f4c81" stroke-width="2" fill="none"/>' },
+      { id: "bads", title: "Коробки для БАДов", desc: "Фармацевтические и нутрицевтические коробки", cat: "packaging", svg: '<rect x="28" y="26" width="64" height="62" rx="6" fill="#0f4c81" opacity="0.14" stroke="#0f4c81" stroke-width="2"/><path d="M28 42h64" stroke="#0f4c81" stroke-width="2"/>' },
+      { id: "cakes", title: "Коробки для тортов", desc: "Кондитерская упаковка с жёстким дном", cat: "packaging", svg: '<polygon points="24,46 60,26 96,46 96,88 24,88" fill="#0f4c81" opacity="0.14" stroke="#0f4c81" stroke-width="2"/><path d="M24 46l36 18 36-18" stroke="#0f4c81" stroke-width="2" fill="none"/>' },
+      { id: "notebooks", title: "Блокноты", desc: "Фирменные блокноты на пружине или КБС", cat: "print", svg: '<rect x="30" y="22" width="60" height="72" rx="6" fill="#0f4c81" opacity="0.14" stroke="#0f4c81" stroke-width="2"/><line x1="42" y1="22" x2="42" y2="94" stroke="#0f4c81" stroke-width="2"/>' },
+      { id: "magazines", title: "Журналы", desc: "Многополосная офсетная печать", cat: "print", svg: '<rect x="24" y="26" width="36" height="64" rx="4" fill="#fff" stroke="#0f4c81" stroke-width="2"/><rect x="60" y="26" width="36" height="64" rx="4" fill="#0f4c81" opacity="0.14" stroke="#0f4c81" stroke-width="2"/>' },
+      { id: "catalogs", title: "Каталоги", desc: "Презентационные каталоги продукции", cat: "print", svg: '<rect x="28" y="20" width="64" height="76" rx="5" fill="#0f4c81" opacity="0.18" stroke="#0f4c81" stroke-width="2"/><path d="M42 44h36M42 58h36M42 72h24" stroke="#0f4c81" stroke-width="2.5" stroke-linecap="round"/>' },
+      { id: "shelftalkers", title: "Шелфтокеры", desc: "Навигационные ценники и полочные носители", cat: "pos", svg: '<path d="M26 34h68v34H44L26 84V34z" fill="#0f4c81" opacity="0.16" stroke="#0f4c81" stroke-width="2"/>' },
+      { id: "labels", title: "Этикетки", desc: "Листовая и вырубная этикетка", cat: "pos", svg: '<rect x="26" y="34" width="68" height="48" rx="10" fill="#0f4c81" opacity="0.15" stroke="#0f4c81" stroke-width="2"/><circle cx="60" cy="58" r="10" stroke="#0f4c81" stroke-width="2" fill="#fff"/>' },
+      { id: "posters", title: "Плакаты", desc: "Постеры и рекламные листы больших форматов", cat: "print", svg: '<rect x="32" y="18" width="56" height="78" rx="4" fill="#fff" stroke="#0f4c81" stroke-width="2"/><circle cx="60" cy="50" r="12" fill="#0f4c81" opacity="0.25"/><path d="M42 74h36" stroke="#0f4c81" stroke-width="2"/>' }
+    ];
+
+    const catalogGrid = document.getElementById("catalogGrid");
+    function renderCatalog(filter = "all") {
+      const items = filter === "all" ? CATEGORIES : CATEGORIES.filter(c => c.cat === filter);
+      catalogGrid.innerHTML = items.map(item => `
+        <article class="cat-card">
+          <div class="cat-art">
+            <svg width="120" height="106" viewBox="0 0 120 106" aria-hidden="true">${item.svg}</svg>
+          </div>
+          <div>
+            <h3 class="cat-title">${item.title}</h3>
+            <p class="cat-desc">${item.desc}</p>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" onclick="openQuoteModal('${item.title}')">Заказать расчёт</button>
+        </article>
+      `).join("");
+    }
+    renderCatalog();
+
+    document.getElementById("filterChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderCatalog(btn.dataset.filter);
+    });
+
+    // Mobile nav
+    const burgerBtn = document.getElementById("burgerBtn");
+    const mainNav = document.getElementById("mainNav");
+    burgerBtn.addEventListener("click", () => mainNav.classList.toggle("open"));
+
+    // Sheet layout calculator (4 variants + 10mm gripper)
+    let currentLayoutSummary = "";
+    let activeVariantIdx = 0;
+    let lastVariants = [];
+
+    function computeVariants(pw, ph, iw, ih, gripper) {
+      const gripperDeduction = gripper ? 10 : 0;
+      const effW = Math.max(10, pw - gripperDeduction);
+      const effH = Math.max(10, ph - gripperDeduction);
+
+      function buildGrid(wA, hA) {
+        const cols = Math.floor(effW / wA);
+        const rows = Math.floor(effH / hA);
+        const rects = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            rects.push({ x: c * wA, y: r * hA, w: wA, h: hA, rot: false });
+          }
+        }
+        return rects;
+      }
+
+      const v1 = { name: "Вариант №1 (прямой)", rects: buildGrid(iw, ih) };
+      const v2 = { name: "Вариант №2 (поворот 90°)", rects: buildGrid(ih, iw).map(r => ({ ...r, rot: true })) };
+
+      // Mixed rows
+      const v3Rects = [];
+      let y = 0;
+      let toggle = false;
+      while (y < effH) {
+        const rowH = toggle ? iw : ih;
+        const itemW = toggle ? ih : iw;
+        if (y + rowH > effH) break;
+        const cols = Math.floor(effW / itemW);
+        for (let c = 0; c < cols; c++) {
+          v3Rects.push({ x: c * itemW, y, w: itemW, h: rowH, rot: toggle });
+        }
+        y += rowH;
+        toggle = !toggle;
+      }
+      const v3 = { name: "Вариант №3 (рядами)", rects: v3Rects };
+
+      // Mixed columns
+      const v4Rects = [];
+      let x = 0;
+      let colToggle = false;
+      while (x < effW) {
+        const colW = colToggle ? ih : iw;
+        const itemH = colToggle ? iw : ih;
+        if (x + colW > effW) break;
+        const rows = Math.floor(effH / itemH);
+        for (let r = 0; r < rows; r++) {
+          v4Rects.push({ x, y: r * itemH, w: colW, h: itemH, rot: colToggle });
+        }
+        x += colW;
+        colToggle = !colToggle;
+      }
+      const v4 = { name: "Вариант №4 (столбцами)", rects: v4Rects };
+
+      return [v1, v2, v3, v4].map((v, idx) => ({
+        ...v,
+        idx,
+        count: v.rects.length,
+        pw,
+        ph,
+        iw,
+        ih,
+        gripper
+      }));
+    }
+
+    function renderDiagramSVG(v, width = 360, height = 240) {
+      const pad = 12;
+      const scale = Math.min((width - pad * 2) / v.pw, (height - pad * 2) / v.ph);
+      const sw = v.pw * scale;
+      const sh = v.ph * scale;
+      const ox = (width - sw) / 2;
+      const oy = (height - sh) / 2;
+      const gripH = v.gripper ? Math.min(sh * 0.08, 10 * scale) : 0;
+
+      const rectsSvg = v.rects.map(r => {
+        const rx = ox + r.x * scale;
+        const ry = oy + gripH + r.y * scale;
+        const rw = r.w * scale;
+        const rh = r.h * scale;
+        const fill = r.rot ? "rgba(15,118,110,0.16)" : "rgba(15,76,129,0.16)";
+        const stroke = r.rot ? "#0f766e" : "#0f4c81";
+        return `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${Math.max(1, rw - 1).toFixed(1)}" height="${Math.max(1, rh - 1).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`;
+      }).join("");
+
+      const gripSvg = v.gripper
+        ? `<rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${sw.toFixed(1)}" height="${gripH.toFixed(1)}" fill="rgba(185,28,28,0.14)" stroke="#b91c1c" stroke-width="1"/>`
+        : "";
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" width="100%" height="auto" role="img" aria-label="${v.name}">
+          <rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${sw.toFixed(1)}" height="${sh.toFixed(1)}" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+          ${gripSvg}
+          ${rectsSvg}
+        </svg>
+      `;
+    }
+
+    function selectVariant(idx) {
+      activeVariantIdx = idx;
+      const v = lastVariants[idx];
+      if (!v) return;
+
+      const sheetArea = v.pw * v.ph;
+      const usedArea = v.count * v.iw * v.ih;
+      const util = Math.min(100, (usedArea / sheetArea) * 100);
+      const waste = Math.max(0, 100 - util);
+
+      document.getElementById("diagramBox").innerHTML = renderDiagramSVG(v, 420, 260);
+      document.getElementById("bestCount").textContent = `${v.count} шт`;
+      document.getElementById("utilPct").textContent = `${util.toFixed(1)}%`;
+      document.getElementById("wastePct").textContent = `${waste.toFixed(1)}%`;
+      document.getElementById("activeVarLabel").textContent = `Вариант №${idx + 1}`;
+
+      currentLayoutSummary = `Раскрой ${v.pw}×${v.ph} мм, изделие ${v.iw}×${v.ih} мм, ${v.name}, ${v.count} шт/лист${v.gripper ? ", клапан 10 мм" : ""}`;
+
+      document.querySelectorAll(".var-card").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+    }
+
+    function runCalculator(syncUrl = false) {
+      const pw = Math.max(50, Number(document.getElementById("paperWidth").value) || 620);
+      const ph = Math.max(50, Number(document.getElementById("paperHeight").value) || 930);
+      const iw = Math.max(10, Number(document.getElementById("prodWidth").value) || 310);
+      const ih = Math.max(10, Number(document.getElementById("prodHeight").value) || 290);
+      const gripper = document.getElementById("gripperMargin").checked;
+
+      lastVariants = computeVariants(pw, ph, iw, ih, gripper);
+      let bestIdx = 0;
+      lastVariants.forEach((v, i) => { if (v.count > lastVariants[bestIdx].count) bestIdx = i; });
+
+      document.getElementById("variantsGrid").innerHTML = lastVariants.map((v, i) => `
+        <button class="var-card" type="button" onclick="selectVariant(${i})">
+          <div style="font-size:0.82rem; font-weight:700;">${v.name} — ${v.count} шт</div>
+          <div style="margin-top:6px;">${renderDiagramSVG(v, 180, 105)}</div>
+        </button>
+      `).join("");
+
+      selectVariant(bestIdx);
+
+      if (syncUrl) {
+        const params = new URLSearchParams({
+          paperwidth: pw,
+          paperheight: ph,
+          prodwidth: iw,
+          prodheight: ih,
+          gripper: gripper ? "1" : "0"
+        });
+        history.replaceState(null, "", `?${params.toString()}#calculator`);
+      }
+    }
+
+    document.getElementById("calcForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runCalculator(true);
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+      runCalculator(true);
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        alert("Ссылка на расклад скопирована.");
+      } catch {
+        prompt("Скопируйте ссылку:", window.location.href);
+      }
+    });
+
+    document.getElementById("sendLayoutBtn").addEventListener("click", () => {
+      openQuoteModal(currentLayoutSummary);
+    });
+
+    // Init from URL params if present
+    (function initParams() {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get("paperwidth")) document.getElementById("paperWidth").value = p.get("paperwidth");
+      if (p.get("paperheight")) document.getElementById("paperHeight").value = p.get("paperheight");
+      if (p.get("prodwidth")) document.getElementById("prodWidth").value = p.get("prodwidth");
+      if (p.get("prodheight")) document.getElementById("prodHeight").value = p.get("prodheight");
+      if (p.get("gripper") === "0") document.getElementById("gripperMargin").checked = false;
+      runCalculator(false);
+    })();
+
+    // Quote modal & submission
+    const modal = document.getElementById("quoteModal");
+    let lastLeadText = "";
+
+    function openQuoteModal(product = "Офсетный тираж") {
+      document.getElementById("qProduct").value = product;
+      document.getElementById("quoteStatus").textContent = "";
+      document.getElementById("fallbackBox").classList.remove("show");
+      modal.classList.add("open");
+    }
+    function closeQuoteModal() { modal.classList.remove("open"); }
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeQuoteModal(); });
+
+    document.getElementById("quoteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitQuoteBtn");
+      const status = document.getElementById("quoteStatus");
+      const fallback = document.getElementById("fallbackBox");
+
+      const payload = {
+        product: document.getElementById("qProduct").value.trim(),
+        name: document.getElementById("qName").value.trim(),
+        contact: document.getElementById("qContact").value.trim(),
+        qty: document.getElementById("qQty").value.trim(),
+        comment: document.getElementById("qComment").value.trim(),
+        layout: currentLayoutSummary
+      };
+
+      lastLeadText = [
+        "GRAND FORMAT — Новая заявка",
+        `Продукция: ${payload.product}`,
+        `Имя: ${payload.name}`,
+        `Контакт: ${payload.contact}`,
+        `Тираж: ${payload.qty || "не указан"}`,
+        `Комментарий: ${payload.comment || "-"}`
+      ].join("\n");
+
+      btn.disabled = true;
+      btn.textContent = "Отправка...";
+      status.textContent = "";
+      status.className = "status-msg";
+      fallback.classList.remove("show");
+
+      try {
+        const res = await fetch(LEAD_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || "Ошибка сервера");
+
+        status.textContent = "Заявка отправлена в группу Telegram.";
+        status.classList.add("status-ok");
+        document.getElementById("quoteForm").reset();
+      } catch (err) {
+        status.textContent = "Не удалось отправить автоматически. Скопируйте текст или напишите менеджеру.";
+        status.classList.add("status-err");
+        fallback.classList.add("show");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Отправить заявку в группу";
+      }
+    });
+
+    document.getElementById("copyLeadBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastLeadText);
+        alert("Текст заявки скопирован.");
+      } catch {
+        prompt("Скопируйте заявку:", lastLeadText);
+      }
+    });
+  </script>
+</body>
+</html>
